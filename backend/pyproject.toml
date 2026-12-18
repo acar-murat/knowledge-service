@@ -17,7 +17,7 @@
 # 许可证元数据（本仓库不以 Python 包形式发布，此表仅用于声明许可）。
 [project]
 name = "openan-knowledge-backend"
-version = "0.2.0"
+version = "1.0.0"
 description = "OpenAN Knowledge Service backend"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.11"
