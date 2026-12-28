@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# All Rights Reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """同一边类型可在不同实体对之间有不同定义；边定义的 properties 可缺省。
 
 schema 校验与导入引擎允许同一 ``edge_type`` 有多个定义（例如 Product→Part 与
