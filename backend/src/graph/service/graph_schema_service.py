@@ -168,7 +168,7 @@ def validate_property_type(prop_type: Optional[str]) -> None:
 def validate_schema_entities(entities: Optional[list]) -> None:
     if not entities:
         raise KbApiError('RetCode.graph.schema.entities.not.empty')
-    _require_list_of_dicts(entities, 'RetCode.graph.schema.entities.not.empty')
+    _require_list_of_dicts(entities, 'RetCode.graph.schema.entities.invalid.type')
 
     seen: set[str] = set()
     for entity in entities:
@@ -189,7 +189,7 @@ def validate_schema_entities(entities: Optional[list]) -> None:
 def validate_entity_properties(properties: Optional[list], entity_type: Optional[str]) -> None:
     if not properties:
         raise KbApiError('RetCode.graph.schema.entity.property.not.empty', entity_type)
-    _require_list_of_dicts(properties, 'RetCode.graph.schema.entity.property.not.empty', entity_type)
+    _require_list_of_dicts(properties, 'RetCode.graph.schema.entity.property.invalid.type', entity_type)
 
     seen: set[str] = set()
     for prop in properties:
@@ -224,7 +224,7 @@ def validate_schema_edges(edges: Optional[list], entities: Optional[list]) -> No
     if edges is None:
         raise KbServerError('edges is null')
 
-    _require_list_of_dicts(edges, 'RetCode.graph.schema.edge.entity.not.found', None, None)
+    _require_list_of_dicts(edges, 'RetCode.graph.schema.edges.invalid.type')
     entity_types = [entity.get('entity_type') for entity in (entities or [])]
     seen: set[str] = set()
     for edge in edges:
@@ -250,7 +250,7 @@ def validate_edge_properties(properties: Optional[list], edge_type: Optional[str
     """
     if not properties:
         return
-    _require_list_of_dicts(properties, 'RetCode.graph.schema.entity.property.not.empty', edge_type)
+    _require_list_of_dicts(properties, 'RetCode.graph.schema.edge.property.invalid.type', edge_type)
 
     seen: set[str] = set()
     for prop in properties:

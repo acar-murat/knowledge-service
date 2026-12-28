@@ -15,6 +15,8 @@ import pytest
 from graph.repository import graph_schema_store
 from graph.service import graph_schema_service as svc
 from shared.errors.api import KbApiError
+from shared.i18n.messages import MESSAGES
+from shared.problem import resolve_problem
 
 
 def _doc(schema_id, name):
@@ -107,22 +109,36 @@ def _entity(**overrides):
     return entity
 
 
-@pytest.mark.parametrize('schema', [
-    {'schema_name': 5},
-    {'schema_desc': ['d']},
-    {'entities': 'Person'},
-    {'entities': ['Person']},
-    {'entities': [_entity(entity_type=5)]},
-    {'entities': [_entity(entity_type=['Person'])]},
-    {'entities': [_entity(properties='p')]},
-    {'entities': [_entity(properties=[{'name': ['p'], 'type': 'STRING', 'desc': 'd', 'is_primary': True}])]},
-    {'entities': [_entity(properties=[{'name': 'p', 'type': ['STRING'], 'desc': 'd', 'is_primary': True}])]},
-    {'edges': {'edge_type': 'Knows'}},
-    {'edges': ['Knows']},
+_KNOWS = {'edge_type': 'Knows', 'edge_desc': 'd', 'source_entity': 'Person', 'target_entity': 'Person'}
+_P = 'RetCode.graph.schema.'
+
+
+@pytest.mark.parametrize('schema, key', [
+    ({'schema_name': 5}, _P + 'name.invalid.chars'),
+    ({'schema_desc': ['d']}, _P + 'desc.invalid.chars'),
+    ({'entities': 'Person'}, _P + 'entities.invalid.type'),
+    ({'entities': ['Person']}, _P + 'entities.invalid.type'),
+    ({'entities': [_entity(entity_type=5)]}, _P + 'entity_type.invalid.chars_or_start'),
+    ({'entities': [_entity(entity_type=['Person'])]}, _P + 'entity_type.invalid.chars_or_start'),
+    ({'entities': [_entity(properties='p')]}, _P + 'entity.property.invalid.type'),
+    ({'entities': [_entity(properties=[{'name': ['p'], 'type': 'STRING', 'desc': 'd', 'is_primary': True}])]},
+     _P + 'entity.property.name.invalid.chars_or_start'),
+    ({'entities': [_entity(properties=[{'name': 'p', 'type': ['STRING'], 'desc': 'd', 'is_primary': True}])]},
+     _P + 'entity.property.type.invalid'),
+    ({'edges': {'edge_type': 'Knows'}}, _P + 'edges.invalid.type'),
+    ({'edges': ['Knows']}, _P + 'edges.invalid.type'),
+    ({'edges': [{**_KNOWS, 'properties': 'p'}]}, _P + 'edge.property.invalid.type'),
 ], ids=['int-name', 'list-desc', 'str-entities', 'str-entity', 'int-entity-type', 'list-entity-type',
-        'str-properties', 'list-property-name', 'list-property-type', 'dict-edges', 'str-edge'])
-def test_wrong_json_types_are_validation_errors_not_server_errors(schema):
+        'str-properties', 'list-property-name', 'list-property-type', 'dict-edges', 'str-edge',
+        'str-edge-properties'])
+def test_wrong_json_types_are_validation_errors_not_server_errors(schema, key):
+    """Each wrong type names the field that is wrong, with a message that exists, and is a 4xx:
+    not a 500, and not the 404 of ``edge.entity.not.found`` that a malformed list used to get."""
     doc = {'schema_name': 'demo', 'schema_desc': 'd', 'entities': [_entity()], 'edges': []}
     doc.update(schema)
-    with pytest.raises(KbApiError):
+    with pytest.raises(KbApiError) as error:
         svc.validate_graph_schema_obj(doc)
+    assert error.value.key == key
+    assert key in MESSAGES
+    assert 400 <= resolve_problem(key=key).status < 500
+    assert resolve_problem(key=key).status != 404

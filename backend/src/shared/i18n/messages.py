@@ -676,6 +676,14 @@ MESSAGES = {
         'zh': '边类型重复：{0}',
         'en': 'Duplicate edge type: {0}',
     },
+    'RetCode.graph.schema.edges.invalid.type': {
+        'zh': '边列表必须是边对象数组',
+        'en': 'The edge list must be an array of edge objects',
+    },
+    'RetCode.graph.schema.edge.property.invalid.type': {
+        'zh': '边属性列表必须是属性对象数组，边类型：{0}',
+        'en': 'The edge property list must be an array of property objects, edge type: {0}',
+    },
     'RetCode.graph.schema.edge.entity.not.found': {
         'zh': '边的源实体类型或目标实体类型未在实体列表中定义，源实体：{0}，目标实体：{1}',
         'en': 'Edge source entity type or target entity type not defined in entity list, source entity: {0}, target entity: {1}',
@@ -687,6 +695,10 @@ MESSAGES = {
     'RetCode.graph.schema.entities.duplicate.entity_type': {
         'zh': '实体类型重复：{0}',
         'en': 'Duplicate entity type: {0}',
+    },
+    'RetCode.graph.schema.entities.invalid.type': {
+        'zh': '实体列表必须是实体对象数组',
+        'en': 'The entity list must be an array of entity objects',
     },
     'RetCode.graph.schema.entities.not.empty': {
         'zh': '实体列表不能为空',
@@ -711,6 +723,10 @@ MESSAGES = {
     'RetCode.graph.schema.entity.property.name.reserved': {
         'zh': '实体属性名称不能为SQL保留关键字：{0}',
         'en': 'Entity property name cannot be SQL reserved keyword: {0}',
+    },
+    'RetCode.graph.schema.entity.property.invalid.type': {
+        'zh': '实体属性列表必须是属性对象数组，实体类型：{0}',
+        'en': 'The entity property list must be an array of property objects, entity type: {0}',
     },
     'RetCode.graph.schema.entity.property.not.empty': {
         'zh': '实体属性列表不能为空，实体类型：{0}',
