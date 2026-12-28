@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# All Rights Reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """模板 zip 导入「一个失败全批回滚」，以及校验器的类型 / 整串匹配。
 
 过去每个条目各自 ``insert_schema``（各自提交），所以「合法条目 + 坏条目」或同名两份
